@@ -8,9 +8,15 @@ jobs:
         working-directory: game
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip
-        run: unzip -o hosha.zip -d game
+        with: {fetch-depth: 0}
+      - name: Unzip newest zip
         working-directory: .
+        run: |
+          zip=$(git -c core.quotePath=false log --no-renames --diff-filter=AM --format= --name-only -- '*.zip' |
+            while IFS= read -r f; do if [ -f "$f" ]; then echo "$f"; break; fi; done)
+          [ -n "$zip" ] || { echo "No zip file found"; exit 1; }
+          echo "Building from: $zip"
+          unzip -o "$zip" -d game
       - name: Use Maven Central mirror
         run: |
           cat > settings.gradle <<'EOF'
