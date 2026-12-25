@@ -50,6 +50,21 @@ jobs:
           get $A/three.js https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js
           get $A/hand.task $M/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
           get $A/face.task $M/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: game/app/src/main/assets}
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with: {name: hosha-apk, path: game/app/build/outputs/apk/debug/app-debug.apk}
+  web:
+    needs: apk
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
